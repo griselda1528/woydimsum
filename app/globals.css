@@ -1,0 +1,155 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/forms';
+
+/* Warna diambil dari logo & kemasan */
+@theme {
+    --color-brand: #be009e;
+    --color-brand-deep: #96007d;
+    --color-brand-tint: #fbeaf8;
+    --color-mustard: #fde706;
+    --color-plum: #2e0a28;
+    --color-plum-soft: #6d5068;
+    --color-line: #ecdfe9;
+    --color-field: #937790; /* garis kolom isian: minimal 3:1 di atas putih */
+}
+
+html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { overflow-wrap: anywhere; min-width: 0; }
+button, summary, select, [type='checkbox'], [type='radio'], label:has([type='checkbox'], [type='radio']) { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+
+.font-display { font-family: var(--font-fredoka), ui-rounded, system-ui, sans-serif; font-weight: 700; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+button, a { transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease, color 160ms ease; }
+:is(button, a, summary, input, select, textarea):focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+
+.shop {
+    --ease-ui: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --color-focus: #2e0a28;
+    background: #fff;
+    color: var(--color-plum);
+    font-family: var(--font-nunito), ui-rounded, system-ui, sans-serif;
+    font-weight: 500;
+    -webkit-tap-highlight-color: transparent;
+}
+.shop .on-brand { --color-focus: #fde706; }
+/* Kolom isian sudah punya border + ring magenta saat fokus. */
+.shop input:not([type='file'], [type='checkbox']):focus-visible, .shop select:focus-visible, .shop textarea:focus-visible { outline: none; }
+.shop button, .shop a { touch-action: manipulation; }
+.shop button:active, .shop .btn:active { transform: scale(0.97); }
+.shop a:not(.btn):active { transform: none; }
+
+/* Tombol tambah -> pengatur jumlah. Menyusut jadi "+" dengan clip-path, tanpa menggeser layout. */
+.qty { position: relative; height: 44px; border-radius: 22px; background: var(--color-brand-tint); }
+.qty-add {
+    position: absolute; inset: 0; border-radius: 22px;
+    background: var(--color-brand); color: #fff; font-weight: 700;
+    clip-path: inset(0 0 0 0 round 22px);
+    transition: clip-path 240ms var(--ease-ui), background-color 160ms ease;
+}
+.shop .qty-add:active { transform: none; background: var(--color-brand-deep); }
+.qty-add-label { display: block; padding: 0 36px 0 12px; white-space: nowrap; transition: opacity 140ms ease; }
+.qty-add-plus { position: absolute; right: 0; top: 0; width: 44px; height: 44px; }
+.qty-rest {
+    position: absolute; inset: 0 44px 0 0; display: flex; align-items: center;
+    opacity: 0; transform: translateX(10px); visibility: hidden;
+    transition: opacity 160ms ease, transform 240ms var(--ease-ui), visibility 0s 160ms;
+}
+.qty[data-active='true'] .qty-add { clip-path: inset(0 0 0 calc(100% - 44px) round 22px); }
+.qty[data-active='true'] .qty-add-label { opacity: 0; }
+.qty[data-active='true'] .qty-rest {
+    opacity: 1; transform: none; visibility: visible;
+    transition: opacity 200ms ease 60ms, transform 240ms var(--ease-ui), visibility 0s;
+}
+.qty:has(:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.qty :focus-visible { outline: none; }
+
+/* Angka berganti searah dengan perubahannya */
+@keyframes tick-in { from { opacity: 0; transform: translateY(var(--tick, 8px)); } }
+.tick { display: inline-block; animation: tick-in 180ms var(--ease-ui); }
+
+/* Kartu muncul berurutan saat halaman dibuka / hasil filter berganti */
+@keyframes card-in { from { opacity: 0; transform: translateY(12px); } }
+.card-in { animation: card-in 360ms var(--ease-ui) backwards; animation-delay: calc(min(var(--i, 0), 7) * 40ms); }
+
+@media (hover: hover) and (pointer: fine) {
+    .photo img { transition: transform 400ms var(--ease-ui); }
+    .photo:hover img { transform: scale(1.04); }
+    .qty-add:hover { background: var(--color-brand-deep); }
+}
+
+/* Bar keranjang: naik dari bawah saat item pertama masuk */
+.cart-bar {
+    transform: translateY(calc(100% + 40px)); visibility: hidden;
+    transition: transform 260ms var(--ease-drawer), visibility 0s 260ms;
+}
+.cart-bar[data-open='true'] { transform: none; visibility: visible; transition: transform 420ms var(--ease-drawer), visibility 0s; }
+
+/* Hero: saus mentai pucat lalu "di-torch" sampai matang, satu kali */
+.tray { position: relative; animation: tray-in 800ms cubic-bezier(0.23, 1, 0.32, 1); filter: drop-shadow(0 24px 24px rgb(46 10 40 / 0.45)); }
+@keyframes tray-in { from { transform: translateY(28px) rotate(2deg) scale(0.97); } }
+.tray-raw { position: absolute; inset: 0; filter: saturate(0.5) brightness(1.4) contrast(0.72); }
+.tray-flame {
+    position: absolute; inset: 0; overflow: hidden;
+    -webkit-mask: url('/images/branding/hero-tray.webp') center / 100% 100% no-repeat;
+    mask: url('/images/branding/hero-tray.webp') center / 100% 100% no-repeat;
+}
+.tray-flame::before {
+    content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 50%; transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgb(255 106 0 / 0.55) 35%, rgb(255 226 120 / 0.95) 50%, rgb(255 140 0 / 0.4) 62%, transparent);
+}
+[data-ready='true'] > .tray-raw { animation: torch-raw 1500ms linear 450ms both; }
+[data-ready='true'] > .tray-flame::before { animation: torch-flame 1500ms linear 450ms both; }
+/* Pusat api (tengah pita 50%) selalu tepat di batas mentah/matang. */
+@keyframes torch-raw { from { clip-path: inset(0 0 0 0); } 83.33% { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 100%); } }
+@keyframes torch-flame { from { transform: translateX(-50%); } 83.33% { transform: translateX(150%); } to { transform: translateX(200%); } }
+
+/* Tanpa JavaScript tidak ada torch: langsung tampilkan foto matangnya. */
+@media (scripting: none) { .tray-raw, .tray-flame { display: none; } }
+
+/* Garis kemajuan pindah halaman; jeda 150ms supaya tidak berkedip kalau halamannya cepat */
+.nav-progress {
+    position: fixed; inset: 0 0 auto; z-index: 70; height: 4px; pointer-events: none;
+    background: var(--color-mustard); transform: scaleX(0.9); transform-origin: left;
+    animation: nav-progress 6s cubic-bezier(0.1, 0.8, 0.2, 1) 150ms backwards;
+}
+@keyframes nav-progress { from { transform: scaleX(0); } }
+
+/* Halaman owner */
+.owner-more {
+    visibility: hidden; opacity: 0; transform: translateY(8px) scale(0.98); transform-origin: bottom right;
+    transition: opacity 120ms ease, transform 160ms var(--ease-ui), visibility 0s 160ms;
+}
+.owner-more[data-open='true'] { visibility: visible; opacity: 1; transform: none; transition: opacity 160ms ease, transform 220ms var(--ease-ui), visibility 0s; }
+@media (min-width: 64rem) { .owner-more { transform: translateY(-8px) scale(0.98); transform-origin: top right; } }
+.file-input { display: block; width: 100%; font-size: 0.875rem; color: var(--color-plum-soft); }
+.file-input::file-selector-button {
+    min-height: 44px; margin-right: 12px; padding: 0 16px; border: 0; border-radius: 22px;
+    background: var(--color-brand-tint); color: var(--color-plum); font-weight: 700; cursor: pointer;
+}
+.no-spin { appearance: textfield; -moz-appearance: textfield; }
+.no-spin::-webkit-inner-spin-button, .no-spin::-webkit-outer-spin-button { appearance: none; margin: 0; }
+
+/* Pindah halaman: foto yang diklik membesar jadi foto detail; header & bar diam di tempat */
+.vt-header { view-transition-name: shop-header; }
+.vt-cart { view-transition-name: shop-cart; }
+::view-transition-group(shop-header), ::view-transition-group(shop-cart) { z-index: 10; }
+::view-transition-group(.morph) { animation-duration: 360ms; animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1); }
+::view-transition-old(root) { animation-duration: 140ms; }
+::view-transition-new(root) { animation-duration: 240ms; }
+
+@media (prefers-reduced-motion: reduce) {
+    .tray-raw, .tray-flame { display: none; }
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

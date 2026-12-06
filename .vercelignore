@@ -1,0 +1,6 @@
+assets
+.data
+tests
+.env
+.env.*
+LOGIN-OWNER.txt
